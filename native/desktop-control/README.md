@@ -6,6 +6,27 @@
 
 在仓库根目录运行 `cargo test --locked -p myb-desktop-control --all-targets`。默认测试不会向用户桌面发送输入。Windows 使用 MSVC 工具链和 Windows SDK，宿主提供已授权的前台窗口、进程 ID 和实时画面。参见 [Win32 适配器](src/windows.rs) 和 [macOS 适配器](src/macos.rs)。
 
+## Windows
+
+以下示例只核对目标窗口，不发送键鼠事件。宿主应在同一线程绑定和操作窗口，保留一份 `Stop` 以便随时取消。
+
+This example checks an approved window without sending input. Keep the controller on its creation thread and a copy of `Stop` in the host's cancel handler.
+
+```rust
+use myb_desktop_control::{windows::Window, Controller, Result, Speed, Stop};
+
+fn bind_target(hwnd: usize, pid: u32, stop: Stop) -> Result<Controller<Window>> {
+    let window = Window::bind(hwnd, pid)?;
+    let mut controller = Controller::new(window, Speed::Balanced, stop)?;
+    controller.check_target()?;
+    Ok(controller)
+}
+```
+
+调用 `controller.execute(call_id, observed, max_age, &actions)` 时，`observed` 来自采集画面的本机时钟。动作和取消示例见[控制器测试](tests/controller.rs)。
+
+Pass the local frame timestamp to `controller.execute(call_id, observed, max_age, &actions)`. See the [controller tests](tests/controller.rs) for action and cancellation examples.
+
 ## macOS 指针实验室
 
 在仓库根目录执行以下命令。实验窗口需要 macOS 14 或更新版本及 Xcode 命令行工具。
