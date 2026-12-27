@@ -1,0 +1,8 @@
+[workspace]
+members = ["native", "native/desktop-control"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/wgx954418992/openskydive"

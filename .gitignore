@@ -1,0 +1,17 @@
+# Build products, downloaded SDKs and local diagnostics
+target/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+
+# Local credentials and signing files
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision

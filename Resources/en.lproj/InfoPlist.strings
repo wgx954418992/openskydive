@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Stream your voice to OpenAI during a Live call.";
+"NSCameraUsageDescription" = "Share camera video with OpenAI when you turn on the camera.";

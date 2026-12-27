@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "通话时将麦克风声音实时发送给 OpenAI。";
+"NSCameraUsageDescription" = "开启摄像头时将画面实时分享给 OpenAI。";

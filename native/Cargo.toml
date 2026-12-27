@@ -1,0 +1,16 @@
+[package]
+name = "openskydive-control"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "In-process bridge between the OpenSkydive macOS app and the desktop controller"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+myb-desktop-control = {path = "desktop-control"}
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"

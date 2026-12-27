@@ -1,0 +1,29 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check formatting and app resources
+        run: |
+          cargo fmt --all --check
+          plutil -lint Resources/Info.plist Resources/*.lproj/*.strings
+      - name: Build and verify the macOS app
+        run: ./build.sh
+      - name: Run Rust tests and local WebRTC loopback
+        run: ./Tests/run.sh
+      - name: Build Pointer Lab
+        run: ./native/desktop-control/macos/build-lab.sh
