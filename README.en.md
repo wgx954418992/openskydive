@@ -1,80 +1,114 @@
-<div align="center">
-  <img src="docs/icon.png" width="92" height="92" alt="OpenSkydive">
-  <h1>OpenSkydive</h1>
-  <p><strong>Talk with an assistant while it works on your Mac.</strong></p>
-  <p>Open-source, full-duplex voice and desktop control for macOS</p>
-  <p><a href="README.md">简体中文</a> · English</p>
-</div>
+<h1 align="center"><img src="docs/icon.png" width="48" height="48" alt=""> OpenSkydive</h1>
+<p align="center">
+  <strong>Open-source full-duplex voice and desktop control · Native drivers for Windows and macOS</strong>
+</p>
+<p align="center">
+  <a href="README.md">简体中文</a> · English
+</p>
+<p align="center">
+  <a href="https://github.com/wgx954418992/openskydive/actions/workflows/ci.yml"><img src="https://github.com/wgx954418992/openskydive/actions/workflows/ci.yml/badge.svg" alt="Windows and macOS CI"></a>
+  <a href="native/desktop-control/src/windows.rs"><img src="https://img.shields.io/badge/Windows-Win32-0078D4" alt="Windows Win32"></a>
+  <a href="native/desktop-control/src/macos.rs"><img src="https://img.shields.io/badge/macOS-14%2B-414657" alt="macOS 14+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-167D78" alt="MIT License"></a>
+</p>
 
-[![macOS](https://github.com/wgx954418992/openskydive/actions/workflows/ci.yml/badge.svg)](https://github.com/wgx954418992/openskydive/actions/workflows/ci.yml)
-[![License MIT](https://img.shields.io/badge/License-MIT-167D78)](LICENSE)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-2463A6)](Resources/Info.plist)
+[![Featured · Mayoubang AI · Visit the website](docs/mayoubang.svg)](https://ai.mayoubang.cn/?lang=en)
 
-## OpenAI's Skydive
+> **⭐ We recommend [码友邦 AI (Mayoubang AI)](https://ai.mayoubang.cn/?lang=en)** for switching between models, reading PDFs, editing images and building presentations on your phone or computer. Get the app for **macOS, Windows, iOS or Android**.
 
-[Skydive](https://openai.com/index/meet-skydive/) is a feature of the ChatGPT desktop app. You can speak or type a request and give it permission to see your screen, click and type. You can refine the request, change direction or stop the task as it works. To use OpenAI's product, see the [official guide for Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows).
+## From OpenAI's Skydive to OpenSkydive
 
-**OpenSkydive** is an independent open-source project inspired by that experience. It has no affiliation with OpenAI. It combines the public [GPT-Live API](https://developers.openai.com/api/docs/guides/live) with a local input driver for full-duplex voice, live video and optional desktop control on macOS. Bring your own OpenAI API key. You can run it without the ChatGPT app or a Mayoubang account.
+[OpenAI's Skydive](https://openai.com/index/meet-skydive/) lets you direct your computer by voice or text in the ChatGPT desktop app. You can add details, change direction or stop a task while it clicks and types. See the [official guide for Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) to try it.
 
-> **We recommend [码友邦 AI (Mayoubang AI)](https://ai.mayoubang.cn/?lang=en)** for switching between models, reading PDFs, editing images and creating presentations across devices. Clients are available for macOS, Windows, iOS and Android.
+**OpenSkydive** is an independent open-source project inspired by that experience. It has no affiliation with OpenAI. **How can the assistant keep listening while it speaks and acts on your desktop?** In OpenSkydive, GPT-Live handles the conversation, a Responses model plans the actions and a local Rust driver validates and executes them.
 
-## How full duplex works
+## Technology stack
 
-Open a blank TextEdit document. Once you've enabled control, ask the assistant to write a three-item camping checklist. While it replies and types, add “Actually, it's a day trip. Swap the tent for a picnic blanket.” **Full duplex** means the assistant can hear you while it speaks. A separate model handles desktop actions so the conversation can continue throughout the task.
+| Layer | Implementation | Source |
+| --- | --- | --- |
+| Voice and reasoning | [GPT-Live 1.2](https://developers.openai.com/api/docs/models/gpt-live-1.2) listens while speaking. [Responses delegation](https://developers.openai.com/api/docs/guides/live-delegation) defaults to `gpt-6.3-astra`. You can change the delegate and reasoning effort during the call. | [LiveProtocol.swift](Sources/LiveProtocol.swift) |
+| Media transport | One [WebRTC M150](https://github.com/stasel/WebRTC/releases/tag/150.0.0) connection carries two-way audio, one H.264 video track and data channel events. Switching sources replaces the track and keeps the call open. | [Peer.swift](Sources/Peer.swift) · [Video.swift](Sources/Video.swift) |
+| Tool calls | A sideband WebSocket handles permission updates and `desktop_control` calls. Swift checks completion, deduplicates calls and queues them in output order. | [Control.swift](Sources/Control.swift) · [DesktopTool.swift](Sources/DesktopTool.swift) |
+| Shared controller | Rust's `Controller<D: Driver>` handles coordinate mapping, motion, key release and cancellation. `unicode-segmentation` splits text into grapheme clusters. | [Controller](native/desktop-control/src/lib.rs) · [Motion](native/desktop-control/src/motion.rs) |
+| Windows | `windows-sys` calls Win32 `SendInput` with the system cursor. The driver handles per-monitor DPI and checks the foreground window, process ID, focused control and user input. | [windows.rs](native/desktop-control/src/windows.rs) |
+| macOS | SwiftUI manages calls and ScreenCaptureKit captures the display. Swift calls a Rust static library through a C interface. Objective-C, CoreGraphics and AppKit handle event delivery and an independent pointer. | [SwiftUI](Sources/OpenSkydive.swift) · [Bridge](native/src/lib.rs) · [Driver](native/desktop-control/macos/Driver.m) |
+
+## How voice and desktop actions run in parallel
+
+Ask the assistant to write a camping checklist in a blank document. While it replies and types, add “Actually, it's a day trip. Swap the tent for a picnic blanket.” Full-duplex audio keeps the microphone active during playback. Desktop work runs on a separate queue, so the conversation can continue while the driver processes a batch.
 
 ```mermaid
-flowchart LR
-    Mac["Mac mic and speakers"] <-->|Two-way WebRTC audio| Live["GPT-Live 1.2"]
-    View["Display or camera"] -->|H.264 video| Live
-    Live <-->|Tasks and results| Agent["Responses delegate"]
-    Agent -->|Authorized desktop_control| Driver["Local Rust and Objective-C driver"]
-    Driver -->|Result and latest frame| Agent
+sequenceDiagram
+    participant App as Client
+    participant Live as GPT-Live
+    participant Agent as Responses
+    participant Driver as Rust driver
+    App->>Live: POST /v1/live/sessions to exchange SDP
+    Live-->>App: session.started
+    par Ongoing call
+        App->>Live: Mic audio and optional H.264 video
+        Live-->>App: Audio replies and captions
+    and After explicit permission
+        App->>Live: session.update registers desktop_control
+        Live-->>App: session.updated confirms the change
+        Live->>Agent: Delegate the desktop task
+        Agent-->>App: Completed calls via sideband
+        App->>Driver: Validate and execute in order
+        Driver-->>App: Delivery status and pointer position
+        App->>Agent: Tool result and latest frame
+    end
 ```
 
-1. **Stay on the call.** One [WebRTC connection](https://developers.openai.com/api/docs/guides/voice-webrtc?api=live) carries two-way audio and one optional video track. Switch between the main display and camera or mute the mic independently. The app leaves system audio out of the capture.
-2. **Grant control separately.** While sharing your main display, select **Allow display control** and confirm. The app registers the `desktop_control` tool over a sideband WebSocket. The [Responses delegate](https://developers.openai.com/api/docs/guides/live-delegation) proposes actions based on what it sees. Transcripts cannot trigger input directly.
-3. **Check the result.** The driver validates the target and each batch of actions, filters duplicate calls and sends clicks, drags, scrolls and keystrokes in order. After each batch, the app returns the latest frame with the assistant's pointer so the model can check the outcome.
+### From a tool call to a desktop event
 
-> [!IMPORTANT]
-> **Press Esc or choose Stop control now to revoke access.** Talking over the assistant, typing or moving your mouse won't automatically pause an action. Stopping screen sharing, disconnecting or ending the call revokes control. The model can misclick. Close sensitive content first and handle sign-ins, payments and sending messages yourself.
+`desktop_control` accepts structured actions. These sample arguments use pixels measured from the top-left corner of the current video frame. In a real call the model picks coordinates from the shared view.
 
-## Run on macOS
+```json
+{
+  "actions": [
+    { "type": "click", "x": 320, "y": 180, "button": "left" },
+    { "type": "type", "text": "OpenSkydive" }
+  ]
+}
+```
 
-Use macOS 14 or later, Xcode Command Line Tools with Swift and the macOS SDK, and stable Rust with Cargo. Building and running local tests requires no API key.
+1. **Confirm the call.** The client waits for the matching `session.updated` before enabling input. It processes only successful responses, deduplicates calls by `call_id` and sorts them by `output_index`. Captions cannot trigger input.
+2. **Validate and execute.** The driver checks the entire batch of up to 64 actions before dispatch. It rechecks the target, hit location and age of the observation as it proceeds. On interruption it releases held keys and buttons without replaying completed actions.
+3. **Verify the outcome.** The macOS client overlays the assistant's pointer on the latest shared frame, encodes it as JPEG and includes it in `function_call_output`. The driver reports input delivery. The new frame lets the model check what actually changed on screen.
+
+## Build and test
+
+Both platforms use one Cargo workspace and one `Cargo.lock`. Use stable Rust and Cargo. The offline tests require no API key.
 
 ```sh
 git clone https://github.com/wgx954418992/openskydive.git
 cd openskydive
+```
+
+### Windows · Native Win32 driver
+
+Install the Rust MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK. Run these commands in PowerShell from the repository root.
+
+```powershell
+cargo build --locked --release -p myb-desktop-control
+cargo test --locked -p myb-desktop-control --all-targets
+```
+
+Windows support ships as an embeddable Rust input library. The host handles calls, window capture and user consent. Bind the approved foreground window with [`Window::bind(hwnd, pid)`](native/desktop-control/src/windows.rs) and pass it to `Controller::new`. The system cursor must start inside the target. User input or a foreground window change interrupts execution. The graphical call client in this repository uses macOS frameworks.
+
+### macOS · Graphical client and native driver
+
+Use macOS 14 or later and Xcode Command Line Tools with Swift and the macOS SDK. The build script uses the SwiftPM cache or downloads WebRTC, then verifies the SHA-256 digest. It produces an ad hoc signed app without Apple notarization.
+
+```sh
 ./build.sh
+./Tests/run.sh
 open target/OpenSkydive.app
 ```
 
-The build script looks for [WebRTC M150](https://github.com/stasel/WebRTC/releases/tag/150.0.0) in the SwiftPM cache, downloads it if needed and checks its SHA-256 digest. It writes an ad hoc signed app and a ZIP for your Mac's architecture to `target/`. The build has no Apple notarization.
+The app starts with a local preview of your entire main display. For a first call, choose **Voice only**, enter your own OpenAI API key, select **Start call** and allow microphone access. [OpenAI API pricing](https://developers.openai.com/api/docs/pricing#live-session-duration) applies to calls and delegated work. Desktop control requires a separate grant while sharing the main display. See the [detailed guide in Chinese](docs/guide.zh-CN.md).
 
-### Your first call
+> [!IMPORTANT]
+> Shared media and tool screenshots go to OpenAI. Close sensitive content first. In independent pointer mode on macOS, speaking, typing or moving the mouse won't automatically pause authorized actions. **Press Esc or select Stop control now to revoke access.** Handle sign-ins, payments and sending messages yourself.
 
-1. The app starts with a local preview of your entire main display and may request Screen Recording permission. The preview stays local until a call connects. Start with **Voice only** and enter your own OpenAI API key.
-2. The default voice model is `gpt-live-1.2` and the default delegate is `gpt-6.3-astra`. Check that your project has access to both. Select **Start call** and allow microphone access. You can change the delegate and reasoning level during the call. [OpenAI API pricing](https://developers.openai.com/api/docs/pricing#live-session-duration) applies to the call and delegated work.
-3. Try adding a detail while the assistant is speaking. Select **Share main display** or **Camera** to show it something. Only screen sharing supports desktop control. On first use, you may need to grant Accessibility and Input Monitoring in System Settings and reopen the app.
-
-**Privacy.** Media and tool results go directly to OpenAI. The API key lives in process memory. The app remembers model IDs after successful connections or updates. It doesn't save recordings or tool screenshots to files. The in-memory activity log keeps the last 200 entries and excludes keys, transcripts and typed text.
-
-## Development and tests
-
-```sh
-./Tests/run.sh                    # Rust workspace and local WebRTC loopback
-cargo test --workspace --locked  # Rust tests only
-```
-
-The loopback test connects two local WebRTC peers and checks H.264 decoding, pointer placement, track switching, transcript order and cancellation. The optional `./Tests/run.sh --window` test sends input only to a dedicated test window. It needs a terminal with Accessibility, Input Monitoring and Screen Recording permissions.
-
-| Area | Start here |
-| --- | --- |
-| Call setup, captions and model changes | [LiveProtocol.swift](Sources/LiveProtocol.swift) · [Session.swift](Sources/Session.swift) |
-| Audio, video capture and pointer overlay | [Peer.swift](Sources/Peer.swift) · [Video.swift](Sources/Video.swift) · [PointerOverlay.swift](Sources/PointerOverlay.swift) |
-| Permissions, tool registration, action order and results | [Control.swift](Sources/Control.swift) · [DesktopTool.swift](Sources/DesktopTool.swift) |
-| Native bridge, input driver and Pointer Lab | [native](native/src/lib.rs) · [desktop-control](native/desktop-control/) |
-
-[Report an issue](https://github.com/wgx954418992/openskydive/issues) or [contribute](CONTRIBUTING.md) in English or Chinese. Remove personal information before sharing logs. A [detailed usage and implementation guide](docs/guide.zh-CN.md) is available in Chinese.
-
-OpenSkydive source code is available under the [MIT License](LICENSE). WebRTC and other dependencies retain their respective licenses.
+[Desktop driver and Pointer Lab](native/desktop-control/README.md) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/wgx954418992/openskydive/issues) · [MIT License](LICENSE)

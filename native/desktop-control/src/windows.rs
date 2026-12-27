@@ -315,3 +315,25 @@ impl Driver for Window {
         self.focus = null_mut();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn binding_requires_both_a_window_and_a_process() {
+        assert!(matches!(Window::bind(0, 1), Err(Error::TargetChanged)));
+        assert!(matches!(Window::bind(1, 0), Err(Error::TargetChanged)));
+    }
+
+    #[test]
+    fn maps_win32_navigation_modifiers_and_ascii_shortcuts() {
+        assert_eq!(virtual_key(Key::Meta), Ok(VK_LWIN));
+        assert_eq!(virtual_key(Key::Control), Ok(VK_CONTROL));
+        assert_eq!(virtual_key(Key::PageDown), Ok(VK_NEXT));
+        assert_eq!(virtual_key(Key::Letter('z')), Ok(VK_Z));
+        assert_eq!(virtual_key(Key::Digit(9)), Ok(VK_9));
+        assert_eq!(virtual_key(Key::Digit(10)), Err(Error::InvalidAction));
+        assert_eq!(virtual_key(Key::Letter('文')), Err(Error::InvalidAction));
+    }
+}

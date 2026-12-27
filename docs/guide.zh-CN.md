@@ -1,6 +1,6 @@
-# OpenSkydive 使用与实现说明
+# OpenSkydive 图形通话客户端使用与实现说明
 
-[返回项目首页](../README.md) · [English](../README.en.md) · [桌面驱动与指针实验室](../native/desktop-control/README.md)
+[返回项目首页](../README.md) · [English](../README.en.md) · [Windows 和 macOS 桌面驱动](../native/desktop-control/README.md)
 
 ## 通话和授权
 

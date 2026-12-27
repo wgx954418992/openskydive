@@ -1,5 +1,7 @@
 [workspace]
 members = ["native", "native/desktop-control"]
+# Plain cargo commands build the shared driver. The Swift app builds its macOS bridge explicitly.
+default-members = ["native/desktop-control"]
 resolver = "2"
 
 [workspace.package]

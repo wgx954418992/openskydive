@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="148" viewBox="0 0 1120 148" role="img" aria-labelledby="title">
+  <title id="title">特别推荐 · 码友邦 AI ︱ Featured · Mayoubang AI — ai.mayoubang.cn</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.35">
+      <stop stop-color="#081a42"/>
+      <stop offset=".55" stop-color="#1639a1"/>
+      <stop offset="1" stop-color="#071d54"/>
+    </linearGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#aec4ff" stop-opacity="0"/>
+      <stop offset=".47" stop-color="#6ef8fa"/>
+      <stop offset="1" stop-color="#33e8ff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="edge"><rect width="1120" height="148" rx="22"/></clipPath>
+    <path id="line" d="M510 113C610 125 618 3 691 43S796 201 903 46" fill="none" stroke="url(#wave)" stroke-width="2.5"/>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1120" height="148" fill="url(#bg)"/>
+    <g opacity=".72" transform="translate(32)">
+      <use href="#line" transform="translate(-24 -40)"/>
+      <use href="#line" transform="translate(-21 -35)"/>
+      <use href="#line" transform="translate(-18 -30)"/>
+      <use href="#line" transform="translate(-15 -25)"/>
+      <use href="#line" transform="translate(-12 -20)"/>
+      <use href="#line" transform="translate(-9 -15)"/>
+      <use href="#line" transform="translate(-6 -10)"/>
+      <use href="#line" transform="translate(-3 -5)"/>
+      <use href="#line" transform="translate(0 0)"/>
+      <use href="#line" transform="translate(3 5)"/>
+      <use href="#line" transform="translate(6 10)"/>
+      <use href="#line" transform="translate(9 15)"/>
+      <use href="#line" transform="translate(12 20)"/>
+      <use href="#line" transform="translate(15 25)"/>
+      <use href="#line" transform="translate(18 30)"/>
+      <use href="#line" transform="translate(21 35)"/>
+      <use href="#line" transform="translate(24 40)"/>
+    </g>
+    <g font-family="Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-weight="bold">
+      <rect x="36" y="31" width="206" height="86" rx="18" fill="#ffe36b"/>
+      <path fill="#122050" d="m73 52 6.6 13.5 15 2.1-10.8 10.5 2.6 15L73 86l-13.4 7.1 2.6-15-10.8-10.5 15-2.1Z"/>
+      <g fill="#0a1d49" text-anchor="middle">
+        <text x="165" y="73" font-size="29">特别推荐</text>
+        <text x="166" y="98" font-size="15" letter-spacing="3">FEATURED</text>
+      </g>
+      <text x="275" y="97" font-size="66" fill="#ffffff">码友邦 <tspan fill="#86fff0">AI</tspan></text>
+      <rect x="814" y="39" width="275" height="70" rx="35" fill="#ffffff"/>
+      <text x="839" y="82" fill="#0b2361" font-size="22">ai.mayoubang.cn</text>
+      <path d="M1038 85l22-22m-19 0h19v19" stroke="#1145e5" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" fill="none"/>
+    </g>
+  </g>
+</svg>

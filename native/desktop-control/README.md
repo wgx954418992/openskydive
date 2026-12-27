@@ -2,12 +2,15 @@
 
 这是 [OpenSkydive](../../README.md) 工作区中的 `myb-desktop-control` 库。Swift 客户端通过 [Rust 静态库](../src/lib.rs) 调用它。驱动只处理已授权、目标明确的动作，不连接网络，不启动常驻服务。可选的指针实验室使用独立的 macOS 窗口。
 
-## 运行
+## Windows 和 macOS 共享驱动
+
+在仓库根目录运行 `cargo test --locked -p myb-desktop-control --all-targets`。默认测试不会向用户桌面发送输入。Windows 使用 MSVC 工具链和 Windows SDK，宿主提供已授权的前台窗口、进程 ID 和实时画面。参见 [Win32 适配器](src/windows.rs) 和 [macOS 适配器](src/macos.rs)。
+
+## macOS 指针实验室
 
 在仓库根目录执行以下命令。实验窗口需要 macOS 14 或更新版本及 Xcode 命令行工具。
 
 ```sh
-cargo test --locked -p myb-desktop-control
 ./native/desktop-control/macos/build-lab.sh
 open 'target/Pointer Lab.app'
 ```

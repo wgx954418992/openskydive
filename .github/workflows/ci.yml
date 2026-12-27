@@ -1,4 +1,4 @@
-name: macOS
+name: Windows and macOS
 
 on:
   push:
@@ -10,7 +10,21 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  windows:
+    name: Windows · Win32 driver
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the Windows driver
+        run: cargo build --locked --release -p myb-desktop-control
+      - name: Test the controller and Win32 adapter
+        run: cargo test --locked -p myb-desktop-control --all-targets
+
+  macos:
+    name: macOS · SwiftUI client and driver
     runs-on: macos-26
     timeout-minutes: 20
     steps:
